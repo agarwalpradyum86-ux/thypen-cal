@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thypen Scratch Card Calculator</title>
+<style>
+  /* Reset and mobile-friendly scaling */
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(to bottom, #1a3b72, #4facfe);
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.97);
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+    width: 90%;
+    max-width: 420px;
+    text-align: center;
+  }
+
+  h2 {
+    margin-bottom: 15px;
+    font-size: 22px;
+    color: #1a1a1a;
+  }
+
+  input[type="number"] {
+    width: 90%;
+    padding: 12px;
+    margin-bottom: 20px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid #aaa;
+    outline: none;
+  }
+
+  .result {
+    margin-top: 10px;
+    padding: 12px;
+    border-radius: 10px;
+    background: #f8f9fa;
+    border: 1px solid #ddd;
+    text-align: left;
+    font-size: 16px;
+  }
+
+  .coupon-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 6px 0;
+    padding: 8px;
+    background: #fff;
+    border-radius: 6px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+  }
+
+  .coupon-label {
+    font-weight: bold;
+    color: #333;
+  }
+
+  .coupon-value {
+    color: #007bff;
+    font-weight: bold;
+  }
+
+  .download-btn {
+    margin-top: 15px;
+    width: 95%;
+    padding: 12px;
+    font-size: 16px;
+    background: #28a745;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .download-btn:hover {
+    background: #218838;
+  }
+
+  @media (max-width: 400px) {
+    h2 { font-size: 20px; }
+    input[type="number"] { font-size: 15px; padding: 10px; }
+    .result { font-size: 14px; padding: 10px; }
+    .download-btn { font-size: 15px; padding: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2>🎟 Thypen Scratch Card Calculator</h2>
+  <input type="number" id="totalQty" placeholder="Enter total quantity" oninput="calculateCoupons()">
+  <div class="result" id="result"></div>
+  <button class="download-btn" onclick="downloadCSV()">⬇️ Download CSV</button>
+</div>
+
+<script>
+let lastData = {};
+
+function calculateCoupons() {
+  let total = parseInt(document.getElementById("totalQty").value);
+  let resultBox = document.getElementById("result");
+
+  if (isNaN(total) || total <= 0) {
+    resultBox.innerHTML = "⚠️ Please enter a valid total quantity.";
+    lastData = {};
+    return;
+  }
+
+  // Fixed percentages internally (80%,14%,4%,2%)
+  let c10 = Math.round(total * 0.80);
+  let c20 = Math.round(total * 0.14);
+  let c50 = Math.round(total * 0.04);
+  let c100 = Math.round(total * 0.02);
+
+  // Adjust rounding
+  let diff = total - (c10 + c20 + c50 + c100);
+  c10 += diff;
+
+  lastData = { total, c10, c20, c50, c100 };
+
+  // Display counts only, percentages hidden
+  resultBox.innerHTML = `
+    <div class="coupon-row"><span class="coupon-label">₹10 Coupons</span><span class="coupon-value">${c10}</span></div>
+    <div class="coupon-row"><span class="coupon-label">₹20 Coupons</span><span class="coupon-value">${c20}</span></div>
+    <div class="coupon-row"><span class="coupon-label">₹50 Coupons</span><span class="coupon-value">${c50}</span></div>
+    <div class="coupon-row"><span class="coupon-label">₹100 Coupons</span><span class="coupon-value">${c100}</span></div>
+    <hr>
+    <div class="coupon-row"><span class="coupon-label">🎯 Total</span><span class="coupon-value">${total}</span></div>
+  `;
+}
+
+function downloadCSV() {
+  if (!lastData.total) {
+    alert("⚠️ Please enter quantity first.");
+    return;
+  }
+
+  let csvContent = "data:text/csv;charset=utf-8,Type,Count\n";
+  csvContent += `₹10,${lastData.c10}\n`;
+  csvContent += `₹20,${lastData.c20}\n`;
+  csvContent += `₹50,${lastData.c50}\n`;
+  csvContent += `₹100,${lastData.c100}\n`;
+  csvContent += `Total,${lastData.total}\n`;
+
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement("a");
+  link.setAttribute("href", encodedUri);
+  link.setAttribute("download", "Thypen_Scratch_Card_Distribution.csv");
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+</script>
+
+</body>
+</html>
